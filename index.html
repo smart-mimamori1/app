@@ -131,35 +131,19 @@
       <article class="metric-card"><div class="metric-label">ドア</div><div class="state-value" id="door">--</div><div class="metric-foot">開閉センサー</div></article>
     </section>
     <section class="control-settings" aria-labelledby="controlSettingsTitle">
-      <h2 id="controlSettingsTitle">自動運転の温度設定</h2>
-      <p class="muted">上限温度・下限温度を設定し、「変更する」を押すとSupabase経由でRaspberry Piに送信します。</p>
+      <h2 id="controlSettingsTitle">WBGTによる自動運転</h2>
+      <p class="muted">温度・湿度から推定した暑さ指数（WBGT）で、サーキュレーターを自動でON／OFFします。</p>
       <div class="temperature-setting-row">
         <div>
-          <strong>上限温度</strong>
-          <p class="muted">この温度以上でONにする設定</p>
+          <strong>現在の暑さ指数</strong>
+          <p class="muted">温度・湿度からの簡易推定値</p>
         </div>
         <div class="temperature-stepper">
-          <button type="button" class="temperature-step" data-temp-target="upper" data-temp-delta="-1" aria-label="上限温度を1度下げる">−</button>
-          <output id="autoUpperLimit" class="temperature-value" aria-live="polite">28</output><span>℃</span>
-          <button type="button" class="temperature-step" data-temp-target="upper" data-temp-delta="1" aria-label="上限温度を1度上げる">＋</button>
+          <output id="currentWBGT" class="temperature-value" aria-live="polite">--.-</output><span>℃</span>
         </div>
       </div>
-      <div class="temperature-setting-row">
-        <div>
-          <strong>下限温度</strong>
-          <p class="muted">この温度以下でOFFにする設定</p>
-        </div>
-        <div class="temperature-stepper">
-          <button type="button" class="temperature-step" data-temp-target="lower" data-temp-delta="-1" aria-label="下限温度を1度下げる">−</button>
-          <output id="autoLowerLimit" class="temperature-value" aria-live="polite">26</output><span>℃</span>
-          <button type="button" class="temperature-step" data-temp-target="lower" data-temp-delta="1" aria-label="下限温度を1度上げる">＋</button>
-        </div>
-      </div>
-      <p id="temperatureSettingsStatus" class="muted" role="status" aria-live="polite">設定を読み込んでいます。</p>
-      <div class="button-row" style="margin:10px 0">
-        <button type="button" id="applyTemperatureSettings" class="primary-btn">変更する</button>
-        <button type="button" id="resetTemperatureSettings" class="secondary-btn">初期値に戻す</button>
-      </div>
+      <p id="wbgtStatus" class="muted" role="status" aria-live="polite">WBGTを計算しています。</p>
+      <p class="muted">推定WBGT 25℃以上でON、21℃以下でOFF。21～25℃は現在の状態を維持します。</p>
     </section>
     <div class="dashboard-grid">
       <section class="panel" aria-labelledby="fanTitle">
@@ -200,6 +184,10 @@
         <div class="toggle-row"><div><strong>ドア開閉の通知</strong><small>ドア状態が変わったとき</small></div><input class="switch" id="notifyDoor" type="checkbox" aria-label="ドア開閉の通知"></div>
         <div class="toggle-row"><div><strong>ガス・煙の通知</strong><small>設定したしきい値を超えたとき（画面内判定）</small></div><input class="switch" id="notifyGas" type="checkbox" aria-label="ガス・煙の通知"></div>
         <div class="toggle-row"><div><strong>呼び出しの通知</strong><small>呼び出しイベントが発生したとき</small></div><input class="switch" id="notifyCall" type="checkbox" aria-label="呼び出しの通知"></div>
+        <div class="toggle-row"><div><strong>起床遅れの通知</strong><small>普段の起床時刻から指定時間を過ぎても起床しない場合</small></div><input class="switch" id="notifyWakeLate" type="checkbox" aria-label="起床遅れの通知"></div>
+        <div class="small-note" style="margin-top:8px">通知までの時間：
+          <input id="wakeLateMinutes" type="number" min="1" max="720" step="5" value="60" style="width:76px"> 分
+        </div>
         <button type="button" id="testNotificationBtn" class="primary-btn" style="margin-top:12px;width:100%">テスト通知を送る</button>
         <p id="notificationStatus" class="small-note" role="status">通知設定はこのブラウザに保存されます。</p>
       </section>
@@ -212,7 +200,7 @@
     <section class="section-head"><div><h2>温湿度の履歴</h2><p class="muted">保存された測定データの推移</p></div></section>
     <section class="history-card">
       <div class="tabs" role="group" aria-label="グラフ項目">
-        <button class="tab active" data-field="1">室温</button><button class="tab" data-field="2">湿度</button><button class="tab" data-field="3">ガス値</button>
+        <button class="tab active" data-field="1">室温</button><button class="tab" data-field="2">湿度</button><button class="tab" data-field="3">ガス値</button><button class="tab" data-field="4">起床時刻</button>
       </div>
       <div class="range-controls" role="group" aria-label="表示期間">
         <button type="button" class="range-btn active" data-range="1">24時間</button>
