@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'indoor-monitor-v11-daily-chart';
+const CACHE_NAME = 'indoor-monitor-v12-wbgt';
 
 const ASSETS = [
   './',
